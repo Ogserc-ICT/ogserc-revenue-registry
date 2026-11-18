@@ -8,10 +8,12 @@ import { lists, settings } from "@/db/schema";
 import { type ActionResult, toActionError, UserFacingError } from "@/lib/action-result";
 import { AUDIT_ACTIONS, diffFields, writeAudit } from "@/lib/audit";
 import { LIST_NAMES } from "@/lib/lists";
+import { renameListValue } from "@/lib/lists-service";
 import { raiseSerial, SerialLowerError } from "@/lib/numbering";
 import { actorOf, requireAction } from "@/lib/session";
 import {
   listMoveSchema,
+  listRenameSchema,
   listToggleSchema,
   listValueSchema,
   raiseSerialSchema,
@@ -131,6 +133,26 @@ export async function addListValueAction(_prev: ActionResult | null, formData: F
     });
     revalidatePath(PATH);
     return { ok: true, message: `"${value}" added to ${listName}` };
+  } catch (err) {
+    return toActionError(err);
+  }
+}
+
+export async function renameListValueAction(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  try {
+    const user = await requireAction("settings.manage");
+    const { id, value } = listRenameSchema.parse({ id: formData.get("id"), value: formData.get("value") });
+    const r = await renameListValue(db, actorOf(user), id, value);
+    revalidatePath("/", "layout");
+    if (r.oldValue === r.newValue) return { ok: true, message: "No changes to save" };
+    const moved = [
+      r.receipts && `${r.receipts} ${r.receipts === 1 ? "receipt" : "receipts"}`,
+      r.statements && `${r.statements} statement ${r.statements === 1 ? "total" : "totals"}`,
+    ].filter(Boolean);
+    return {
+      ok: true,
+      message: `Renamed to "${r.newValue}"${moved.length ? `, ${moved.join(" and ")} updated` : ""}`,
+    };
   } catch (err) {
     return toActionError(err);
   }

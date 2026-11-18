@@ -138,6 +138,12 @@ export const listValueSchema = z.object({
   value: required("value", 200),
 });
 
+/** Renaming a collecting account: receipts hold it, so it keeps to the receipt field's 120 characters. */
+export const listRenameSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  value: required("value", 120),
+});
+
 export const listToggleSchema = z.object({ id: z.coerce.number().int().positive(), active: z.boolean() });
 
 export const listMoveSchema = z.object({

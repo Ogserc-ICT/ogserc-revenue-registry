@@ -303,6 +303,18 @@ Requested by the owner after Phase 5, 10–11 Nov 2026. Checked in the browser o
 | The notice note: "less payments confirmed by OGSERC up to …", "no payment … confirmed", or "paid in full"; none on a cancelled notice | Owner's answer (item 8: both figures with a short note). |
 | Schedule 3 suggestion: DisCo A, Integrated Utility B, Mini-grid E, distribution, embedded distribution and supply/trading F, private networks G, metering H, franchisees J. Generation and captive go by capacity: C from 10 MW, D from 1 MW, captive from 200 kW I, other generation below 1 MW K | Read from the Schedule 3 descriptions. It is a suggestion only. Please check the mapping. |
 
+### Editing collecting accounts (18 Nov 2026)
+- **Settings & lists › Dropdown lists › Collecting accounts** has an **Edit** button on each value, so Admins can replace the "[Bank 1]" and "[Bank 2]" placeholders with the real bank and account number. Other lists keep the old way: add a new value, then deactivate the old one.
+- Saving renames the value in place. Receipts and bank recon statement totals that use the old name change to the new one in the same transaction. One audit entry ("List value changed") records the old and new name and how many receipts and totals changed (`src/lib/lists-service.ts`).
+- The new name must not already be in the list (case-insensitive), nor have bank recon totals of its own. It is limited to 120 characters, the receipt field's limit.
+- Tests: `tests/lists-db.test.ts` (4). There are 187 tests in all. Lint and typecheck pass.
+- Not checked in the browser: the QA accounts are deactivated. To try it, sign in as an Admin and edit an account at `/admin/settings?tab=lists`.
+
+| Decision | Why |
+|---|---|
+| Renaming an account updates the receipts and statement totals already recorded under it | Owner's answer: it is the same account under a better name. Reprinted receipts show the new name. |
+| Only collecting accounts can be edited in place | Owner asked for collecting accounts. Other lists are used by payers and fee heads, and would each need their own handling. |
+
 ### Plan (owner, 11 Nov 2026)
 Phase 6 is on hold. Further adjustments stay on `feature/adjustments` until the Finance team supplies the details below. The branch isn't merged until then.
 

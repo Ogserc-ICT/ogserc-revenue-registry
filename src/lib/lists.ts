@@ -16,6 +16,12 @@ export type ListName = (typeof EDITABLE_LISTS)[keyof typeof EDITABLE_LISTS];
 
 export const LIST_NAMES: readonly string[] = Object.values(EDITABLE_LISTS);
 
+/**
+ * Lists whose values can be edited in place. Records that use the old value follow the new one,
+ * so each list here needs its own handling in renameListValue (src/lib/lists-service.ts).
+ */
+export const RENAMABLE_LISTS: readonly string[] = ["Collecting accounts"] satisfies ListName[];
+
 export const LIST_HINTS: Record<ListName, string> = {
   "Payment channels": "How a payer paid. Used on receipts.",
   "Collecting accounts": "Where the money landed. Used on receipts and in bank recon.",

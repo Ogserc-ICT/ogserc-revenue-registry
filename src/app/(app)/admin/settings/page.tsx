@@ -6,7 +6,7 @@ import { cn } from "@/components/ui/cn";
 import { PageHeader } from "@/components/ui/misc";
 import { db } from "@/db";
 import { lists } from "@/db/schema";
-import { LIST_HINTS, LIST_NAMES, type ListName } from "@/lib/lists";
+import { LIST_HINTS, LIST_NAMES, type ListName, RENAMABLE_LISTS } from "@/lib/lists";
 import { peekSerial } from "@/lib/numbering";
 import { gatePage } from "@/lib/session";
 import { getAsAt, getSettings } from "@/lib/settings-server";
@@ -104,6 +104,7 @@ async function ListsTab() {
   const groups = LIST_NAMES.map((name) => ({
     name,
     hint: LIST_HINTS[name as ListName],
+    renamable: RENAMABLE_LISTS.includes(name),
     values: rows
       .filter((r) => r.listName === name)
       .map((r) => ({ id: r.id, value: r.value, active: r.active })),
