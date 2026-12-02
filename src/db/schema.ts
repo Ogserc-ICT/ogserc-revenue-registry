@@ -134,7 +134,7 @@ export const settings = pgTable(
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 /**
- * Signature images printed on confirmed receipts (owner's decision, Dec 2026). The image belongs to
+ * Signature images printed on receipts (owner's decision, Dec 2026). The image belongs to
  * the person named on it: it prints only while that person is the signatory in Receiver details.
  * Replaced or removed images are kept, marked removed.
  */

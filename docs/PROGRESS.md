@@ -327,7 +327,7 @@ The owner supplied a sample receipt. Every receipt, on screen, printed and as a 
 
 | Decision | Why |
 |---|---|
-| The signature is an uploaded image, on confirmed receipts only | Owner's answer. It was not copied from the sample PDF; someone authorised must upload it. |
+| The signature is an uploaded image, on every receipt: pending, confirmed and reversed, old and new | Owner's instruction, 2 Dec 2026, replacing "confirmed only". Pending and reversed receipts keep their watermark and wording, and the date beside the signature is the confirmation date, so a pending receipt has none. It was not copied from the sample PDF; someone authorised must upload it. |
 | A signature prints only while the signatory's name in Receiver details is the one it was uploaded under | Otherwise changing the name would print one person's signature over another's name. |
 | Demand notice ref, licence no and payer ID replace the sample's R&E numbers | Owner's answer: use what the register holds. |
 | The account line covers this charge only: the demand notice, or the receipt's own amount due when there is none | Owner's answer. Left out on reversed receipts and cancelled notices. |
@@ -336,7 +336,9 @@ The owner supplied a sample receipt. Every receipt, on screen, printed and as a 
 | "Version 2026.1" is a constant (`RECEIPT_VERSION`) | It names the format, so it changes only when the format does. |
 | Receipt date, payer and revenue categories, collecting account and recorded by are no longer printed | The sample has no place for them. They remain in the Register. |
 
-To confirm with the owner: reprinting an old receipt uses the current signatory and signature, not those in office when it was confirmed.
+Reprinting an old receipt uses the current signatory and signature (owner: all receipts carry the uploaded signature).
+
+The upload panel now warns in the browser when the image is over 500 KB, and says "Not saved yet" until Upload signature is pressed.
 
 Checks: lint, typecheck, build and 196 tests pass (9 new, `tests/receipt-print.test.ts`). All 19 receipts in the dev database render as one-page PDFs. The page, browser print and PDF were compared with the sample using made-up data, in all three statuses and with the longest text the forms accept. Not checked in the browser: the signature upload panel, which needs a signed-in Admin or Finance user.
 

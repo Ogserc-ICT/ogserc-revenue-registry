@@ -129,7 +129,7 @@ export function ReceiptPdf({ data }: { data: ReceiptPrintData }) {
               ) : (
                 <Text> </Text>
               )}
-              <Text style={{ fontSize: 8.5, color: PRINT.receiptGrey, paddingBottom: 3 }}>{signature?.date ?? " "}</Text>
+              <Text style={{ fontSize: 8.5, color: PRINT.receiptGrey, paddingBottom: 3 }}>{signature?.date || " "}</Text>
             </View>
             <Text style={{ marginTop: 4, fontSize: 10.5, fontWeight: 700 }}>{signatory.name || " "}</Text>
             <Text>{signatory.designation || " "}</Text>

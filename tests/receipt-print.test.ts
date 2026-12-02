@@ -60,13 +60,11 @@ describe("receipt wording", () => {
 });
 
 describe("signature rules", () => {
-  it("prints only on confirmed receipts, under the same person's name", () => {
+  it("prints only under the same person's name", () => {
     const sig = { signatoryName: "Ada Obi" };
-    expect(signaturePrints("Confirmed", sig, " ada obi ")).toBe(true);
-    expect(signaturePrints("Pending Confirmation", sig, "Ada Obi")).toBe(false);
-    expect(signaturePrints("Reversed", sig, "Ada Obi")).toBe(false);
-    expect(signaturePrints("Confirmed", sig, "Someone Else")).toBe(false);
-    expect(signaturePrints("Confirmed", null, "Ada Obi")).toBe(false);
+    expect(signaturePrints(sig, " ada obi ")).toBe(true);
+    expect(signaturePrints(sig, "Someone Else")).toBe(false);
+    expect(signaturePrints(null, "Ada Obi")).toBe(false);
   });
 
   it("reads the image type from the bytes", () => {

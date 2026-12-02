@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { type ActionResult, toActionError, UserFacingError } from "@/lib/action-result";
 import { actorOf, requireAction } from "@/lib/session";
-import { MAX_SIGNATURE_BYTES, removeSignature, uploadSignature } from "@/lib/signature-service";
+import { MAX_SIGNATURE_BYTES } from "@/lib/signature-limits";
+import { removeSignature, uploadSignature } from "@/lib/signature-service";
 
-/** Admin and Finance. Stores the signatory's signature for confirmed receipts; audited. */
+/** Admin and Finance. Stores the signatory's signature for receipts; audited. */
 export async function uploadSignatureAction(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   try {
     const user = await requireAction("receiver.edit");

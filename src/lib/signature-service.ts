@@ -4,9 +4,8 @@ import type { Db } from "@/db";
 import { settings, signatureImages } from "@/db/schema";
 import { UserFacingError } from "./action-result";
 import { type AuditActor, AUDIT_ACTIONS, writeAudit } from "./audit";
+import { MAX_SIGNATURE_BYTES } from "./signature-limits";
 
-/** Under Next's 1 MB server-action body limit. */
-export const MAX_SIGNATURE_BYTES = 500_000;
 const MAX_SIDE = 4000;
 
 export interface ActiveSignature {
@@ -33,13 +32,9 @@ export function signatureImageType(bytes: Uint8Array): "image/png" | "image/jpeg
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** A signature prints only on a confirmed receipt, and only under the name of the person it belongs to. */
-export function signaturePrints(
-  status: string,
-  signature: { signatoryName: string } | null,
-  signatoryName: string,
-): boolean {
-  return status === "Confirmed" && signature !== null && sameName(signature.signatoryName, signatoryName);
+/** A signature prints on every receipt, whatever its status, but only under the name of the person it belongs to. */
+export function signaturePrints(signature: { signatoryName: string } | null, signatoryName: string): boolean {
+  return signature !== null && sameName(signature.signatoryName, signatoryName);
 }
 
 export async function getActiveSignature(db: Db): Promise<ActiveSignature | null> {

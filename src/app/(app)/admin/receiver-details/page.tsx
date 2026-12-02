@@ -42,7 +42,7 @@ export default async function ReceiverDetailsPage() {
             signatoryName: sig.signatoryName,
             uploadedBy: sig.uploadedBy,
             uploadedAt: formatDateTime(sig.uploadedAt),
-            prints: signaturePrints("Confirmed", sig, s.signatoryName),
+            prints: signaturePrints(sig, s.signatoryName),
           }
         }
       />

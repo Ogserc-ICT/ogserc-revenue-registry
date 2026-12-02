@@ -27,7 +27,7 @@ export interface ReceiptPrintData {
   /** This charge only: the demand notice, or the receipt's own amount due. */
   accountLine: string | null;
   signatory: { name: string; designation: string };
-  /** Only on a confirmed receipt, and only the current signatory's own signature. */
+  /** On every receipt, and only the current signatory's own signature. The date is the confirmation date, if any. */
   signature: { data: Buffer; mimeType: string; date: string } | null;
   /** SVG path of the QR code's dark modules, in a size x size box. */
   qr: { size: number; path: string } | null;
@@ -95,7 +95,7 @@ export async function getReceiptPrintData(id: string): Promise<ReceiptPrintData 
     accountLine: account,
     signatory: { name: s.signatoryName, designation: s.signatoryDesignation },
     signature:
-      signature && signaturePrints(r.status, signature, s.signatoryName)
+      signature && signaturePrints(signature, s.signatoryName)
         ? { data: signature.image, mimeType: signature.mimeType, date: confirmedOn }
         : null,
     qr: verifyQr(r.id),

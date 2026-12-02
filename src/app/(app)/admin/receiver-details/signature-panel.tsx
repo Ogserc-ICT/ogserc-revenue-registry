@@ -6,6 +6,7 @@ import { FormMessage } from "@/components/ui/field";
 import { SectionHeading } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
 import { useFormAction } from "@/components/ui/use-form-action";
+import { MAX_SIGNATURE_BYTES } from "@/lib/signature-limits";
 import { removeSignatureAction, uploadSignatureAction } from "./signature-actions";
 
 interface Props {
@@ -18,6 +19,7 @@ export function SignaturePanel({ signatoryName, current }: Props) {
   const [state, action, pending] = useFormAction(uploadSignatureAction);
   const [removing, startRemove] = useTransition();
   const [confirming, setConfirming] = useState(false);
+  const [chosen, setChosen] = useState<"none" | "ready" | "tooBig">("none");
   const toast = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -39,7 +41,7 @@ export function SignaturePanel({ signatoryName, current }: Props) {
     <section className="mt-12 max-w-3xl">
       <SectionHeading
         title="Signature on receipts"
-        description="Printed with the confirmation date on confirmed official receipts only. Provisional and reversed receipts, and demand notices, keep a blank line."
+        description="Printed on every official receipt, with the confirmation date once Finance has confirmed it. Demand notices keep a blank line."
       />
       {current ? (
         <div className="mb-6 flex flex-wrap items-center gap-5">
@@ -79,7 +81,7 @@ export function SignaturePanel({ signatoryName, current }: Props) {
         <p className="mb-5 text-sm text-muted">No signature yet. Receipts print a blank line to sign by hand.</p>
       )}
 
-      <form ref={formRef} onSubmit={action} className="flex flex-col items-start gap-4">
+      <form ref={formRef} onSubmit={action} onReset={() => setChosen("none")} className="flex flex-col items-start gap-4">
         <div className="flex w-full flex-col gap-1.5">
           <label htmlFor="signature" className="text-sm font-medium">
             {current ? "Replace with a new image" : "Signature image"}
@@ -91,6 +93,10 @@ export function SignaturePanel({ signatoryName, current }: Props) {
             accept="image/png,image/jpeg"
             required
             aria-describedby="signature-hint"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              setChosen(!file ? "none" : file.size > MAX_SIGNATURE_BYTES ? "tooBig" : "ready");
+            }}
             className="w-full max-w-md text-sm file:mr-3 file:rounded-control file:border file:border-border file:bg-surface-raised file:px-3 file:py-2 file:text-text"
           />
           <p id="signature-hint" className="text-sm text-muted">
@@ -103,8 +109,16 @@ export function SignaturePanel({ signatoryName, current }: Props) {
             This is the signature of {signatoryName || "the saved signatory"}, who has agreed to it being printed on receipts.
           </span>
         </label>
+        {chosen === "tooBig" && (
+          <FormMessage tone="error">That image is too large. Crop it close to the signature and save it under 500 KB.</FormMessage>
+        )}
+        {chosen === "ready" && !pending && (
+          <p role="status" className="text-sm text-amber-text">
+            Not saved yet. Tick the box, then press Upload signature.
+          </p>
+        )}
         {state && !state.ok && <FormMessage tone="error">{state.error}</FormMessage>}
-        <Button type="submit" variant="secondary" disabled={pending}>
+        <Button type="submit" variant="secondary" disabled={pending || chosen === "tooBig"}>
           {pending ? "Uploading…" : "Upload signature"}
         </Button>
       </form>
