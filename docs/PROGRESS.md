@@ -315,6 +315,31 @@ Requested by the owner after Phase 5, 10–11 Nov 2026. Checked in the browser o
 | Renaming an account updates the receipts and statement totals already recorded under it | Owner's answer: it is the same account under a better name. Reprinted receipts show the new name. |
 | Only collecting accounts can be edited in place | Owner asked for collecting accounts. Other lists are used by payers and fee heads, and would each need their own handling. |
 
+### Official receipt format (2 Dec 2026)
+The owner supplied a sample receipt. Every receipt, on screen, printed and as a PDF, now takes its format. Positions, sizes and colours were measured from the sample PDF.
+- `src/lib/receipt-print.ts` builds all the wording once. `receipt-sheet.tsx` (page) and `receipt-pdf.tsx` (PDF) only lay it out, with the same measurements.
+- The page is a scaled A4 landscape sheet, so it looks the same at any width. On a phone, zoom in or download the PDF.
+- The QR code opens the receipt in the Register (`AUTH_URL` + `/register/<id>`). Staff must sign in.
+- Unusually long names, addresses and revenue heads print smaller, so the receipt stays on one sheet.
+- **Signature on receipts** (Receiver details, Admin and Finance): upload a PNG or JPEG under 500 KB and tick that the signatory has agreed. Uploading, replacing and removing are audited. Old images are kept, marked removed. "Export everything" lists them without the image.
+- Migration `0007_signature_images` (new table only). Applied to Neon `dev`.
+- New packages: `qrcode` (MIT). DejaVu fonts (free licence) are in `public/fonts/dejavu`.
+
+| Decision | Why |
+|---|---|
+| The signature is an uploaded image, on confirmed receipts only | Owner's answer. It was not copied from the sample PDF; someone authorised must upload it. |
+| A signature prints only while the signatory's name in Receiver details is the one it was uploaded under | Otherwise changing the name would print one person's signature over another's name. |
+| Demand notice ref, licence no and payer ID replace the sample's R&E numbers | Owner's answer: use what the register holds. |
+| The account line covers this charge only: the demand notice, or the receipt's own amount due when there is none | Owner's answer. Left out on reversed receipts and cancelled notices. |
+| Unconfirmed receipts use the same format with the PROVISIONAL watermark, and wording that doesn't say Finance confirmed it | Owner's answer. |
+| Receipt numbers stay OGSERC/RCT/… | The sample's PAY number belongs to R&E's own receipts. |
+| "Version 2026.1" is a constant (`RECEIPT_VERSION`) | It names the format, so it changes only when the format does. |
+| Receipt date, payer and revenue categories, collecting account and recorded by are no longer printed | The sample has no place for them. They remain in the Register. |
+
+To confirm with the owner: reprinting an old receipt uses the current signatory and signature, not those in office when it was confirmed.
+
+Checks: lint, typecheck, build and 196 tests pass (9 new, `tests/receipt-print.test.ts`). All 19 receipts in the dev database render as one-page PDFs. The page, browser print and PDF were compared with the sample using made-up data, in all three statuses and with the longest text the forms accept. Not checked in the browser: the signature upload panel, which needs a signed-in Admin or Finance user.
+
 ### Plan (owner, 11 Nov 2026)
 Phase 6 is on hold. Further adjustments stay on `feature/adjustments` until the Finance team supplies the details below. The branch isn't merged until then.
 

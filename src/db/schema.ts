@@ -131,6 +131,35 @@ export const settings = pgTable(
   (t) => [check("settings_single_row", sql`${t.id} = 1`)],
 );
 
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+/**
+ * Signature images printed on confirmed receipts (owner's decision, Dec 2026). The image belongs to
+ * the person named on it: it prints only while that person is the signatory in Receiver details.
+ * Replaced or removed images are kept, marked removed.
+ */
+export const signatureImages = pgTable(
+  "signature_images",
+  {
+    id: serial("id").primaryKey(),
+    signatoryName: text("signatory_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    image: bytea("image").notNull(),
+    sha256: text("sha256").notNull(),
+    uploadedById: uuid("uploaded_by_id").references(() => users.id),
+    uploadedBy: text("uploaded_by").notNull(),
+    uploadedAt: tstz("uploaded_at").notNull().defaultNow(),
+    removedById: uuid("removed_by_id").references(() => users.id),
+    removedBy: text("removed_by"),
+    removedAt: tstz("removed_at"),
+  },
+  (t) => [
+    // At most one image in use.
+    uniqueIndex("signature_images_one_active").on(sql`(1)`).where(sql`${t.removedAt} IS NULL`),
+    check("signature_images_mime", sql`${t.mimeType} IN ('image/png', 'image/jpeg')`),
+  ],
+);
+
 /**
  * Serial counters. `year = 0` is the single running serial (policy decision 1: no yearly reset).
  * Always allocate through `allocateSerial()` inside the inserting transaction.
@@ -410,8 +439,6 @@ export const revenueBudget = pgTable(
 // Confirmed payments handed over by the Registration & Evaluation app in batches. Stored exactly
 // as received; both tables are append-only (UPDATE and DELETE blocked by trigger). Kept apart from
 // receipts: not counted in revenue reports until Finance assigns revenue codes (owner, Nov 2026).
-
-const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 export const handoverLineTypeEnum = pgEnum("handover_line_type", ["Payment", "Reversal"]);
 

@@ -263,6 +263,22 @@ async function exportEverything(): Promise<ExportResult> {
     ["settings", db.select().from(t.settings)],
     ["serials", db.select().from(t.serials)],
     [
+      "signature_images",
+      // Without the image itself: a signature shouldn't travel in a spreadsheet.
+      db
+        .select({
+          id: t.signatureImages.id,
+          signatoryName: t.signatureImages.signatoryName,
+          sha256: t.signatureImages.sha256,
+          uploadedBy: t.signatureImages.uploadedBy,
+          uploadedAt: t.signatureImages.uploadedAt,
+          removedBy: t.signatureImages.removedBy,
+          removedAt: t.signatureImages.removedAt,
+        })
+        .from(t.signatureImages)
+        .orderBy(asc(t.signatureImages.id)),
+    ],
+    [
       "users",
       db
         .select({ id: t.users.id, name: t.users.name, email: t.users.email, roles: t.users.roles, active: t.users.active, lastLoginAt: t.users.lastLoginAt, createdAt: t.users.createdAt })

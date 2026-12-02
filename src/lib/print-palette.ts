@@ -10,4 +10,10 @@ export const PRINT = {
   alert: "#b3261e",
   watermarkGrey: "#d9d9d9",
   watermarkRed: "#f2b8b5",
+  // Official receipt, from the owner's approved sample (Dec 2026). Same values as --receipt-* in globals.css.
+  receiptGold: "#a8892c",
+  receiptGreen: "#1d5e36",
+  receiptCream: "#f6efd9",
+  receiptInk: "#1a1a1a",
+  receiptGrey: "#555555",
 } as const;

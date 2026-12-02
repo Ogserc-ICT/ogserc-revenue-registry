@@ -21,6 +21,11 @@ export function formatNaira(value: MoneyInput): string {
   return `₦${formatAmount(value)}`;
 }
 
+/** As on the official receipt: kobo only when there is some. 250000 -> "₦250,000"; 250000.5 -> "₦250,000.50". */
+export function formatNairaShort(value: MoneyInput): string {
+  return formatNaira(value).replace(/\.00$/, "");
+}
+
 /** KPI-card abbreviation: 111.1m, 3.33bn, 7.75m, 50k (with the naira sign). */
 export function abbreviateNaira(value: MoneyInput): string {
   const d = toDecimal(value);

@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // Seed and reference data are read by server code only.
   serverExternalPackages: ["postgres", "bcryptjs"],
+  // Files the PDF routes read from disk at run time.
+  outputFileTracingIncludes: { "/print/**": ["./public/fonts/dejavu/*.ttf", "./public/brand/*.png"] },
 };
 
 export default nextConfig;

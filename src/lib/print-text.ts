@@ -1,8 +1,43 @@
-import { toDecimal } from "./money";
+import { formatNairaShort, toDecimal } from "./money";
 
-/** Fixed wording on printed documents (workbook Receipt sheet). */
-export const RECEIPT_VALIDITY_NOTE =
-  "This receipt is valid only when the payment status is CONFIRMED. Verify any receipt with the OGSERC Finance & Accounts Department, quoting the receipt number.";
+/** The receipt format's version, printed top right and in the border microtext. Raise it when the format changes. */
+export const RECEIPT_VERSION = "2026.1";
+export const RECEIPT_MICROTEXT = Array(8).fill(`OGSERC OFFICIAL RECEIPT OF PAYMENT ${RECEIPT_VERSION}`).join("   ");
+
+/** Line under the title and the note at the foot. Only a confirmed receipt may say Finance confirmed it. */
+export function receiptWording(status: "Pending Confirmation" | "Confirmed" | "Reversed"): { subtitle: string; note: string } {
+  if (status === "Confirmed") {
+    return {
+      subtitle: "Payment received by the Commission and confirmed by Finance",
+      note:
+        "This receipt acknowledges a payment to the Commission, confirmed by Finance against the bank / Remita record. " +
+        "It is evidence of payment only: it is not a certificate of registration, a licence or a permit.",
+    };
+  }
+  if (status === "Reversed") {
+    return {
+      subtitle: "REVERSED - NOT VALID",
+      note: "This receipt has been reversed and is not valid. It is not evidence of payment.",
+    };
+  }
+  return {
+    subtitle: "Provisional - awaiting Finance confirmation",
+    note:
+      "This receipt is provisional. It is valid only once Finance has confirmed the payment against the bank / Remita record. " +
+      "It is not a certificate of registration, a licence or a permit.",
+  };
+}
+
+/** "Account as at …" for one charge (owner's decision, Dec 2026). Null when nothing was due. */
+export function receiptAccountLine(due: string, confirmed: string, asAt: string): string | null {
+  const d = toDecimal(due);
+  if (d.lte(0)) return null;
+  const balance = d.minus(confirmed);
+  return (
+    `Account as at ${asAt}: total due ${formatNairaShort(d)} · confirmed payments ${formatNairaShort(confirmed)}` +
+    ` · balance ${formatNairaShort(balance.lt(0) ? 0 : balance)}`
+  );
+}
 
 /** Purpose of payment on a demand notice, from the revenue head and period. */
 export function purposeOfPayment(revenueHead: string, period: string | null | undefined): string {
@@ -25,4 +60,20 @@ export function billedOutstandingNote(billed: string, outstanding: string, asAt:
 /** "Tel: 0803 … · Email: …" for the letterhead; blank parts are left out. */
 export function contactLine(phone: string, email: string): string {
   return [phone.trim() && `Tel: ${phone.trim()}`, email.trim() && `Email: ${email.trim()}`].filter(Boolean).join("  ·  ");
+}
+
+/**
+ * Font sizes (points) on the official receipt. The sample's size for ordinary text, smaller for
+ * unusually long text, so the longest values the forms accept still fit on one sheet.
+ */
+export const receiptFit = {
+  payer: (t: string) => (t.length > 60 ? 11 : 15),
+  payerLine: (t: string) => (t.length > 130 ? 7 : 8.5),
+  words: (t: string) => (t.length > 115 ? 8 : 10),
+  value: (t: string) => (t.length > 110 ? 7.5 : 9),
+};
+
+/** The PDF renderer can't break a word, so a long unbroken reference gets line breaks of its own. */
+export function breakLongWords(text: string, max = 24): string {
+  return text.replace(new RegExp(`\\S{${max + 1},}`, "g"), (w) => w.match(new RegExp(`.{1,${max}}`, "gu"))!.join("\n"));
 }

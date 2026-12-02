@@ -241,6 +241,7 @@ Receipts, demand notices and PDF exports are **always light**, whatever the them
 
 - Receipts show a diagonal watermark: **PROVISIONAL** in light grey until confirmed, **REVERSED** in light red if reversed.
 - Pages are A4 portrait, with OGSERC details from Settings in the header.
+- **Exception: the official receipt** follows the owner's approved sample (Dec 2026). It is A4 landscape, in DejaVu Serif, with a gold and green border, the OGSERC wordmark, a faint wordmark behind the table, a stamp space and a QR code. Its colours are the `--receipt-*` tokens, used nowhere else. Still always light, with no gradients, and with the PROVISIONAL and REVERSED watermarks. The page and the PDF use the same measurements.
 
 ---
 

@@ -262,6 +262,8 @@ These are computed in SQL views or on read, never stored.
 
 - **Official Receipt:**
   - Org name and address, receipt no, date, payer, licence no, revenue head and code, period, DN ref, amount (₦) and amount in words, channel, account, RRR, value date, recorded by and confirmed by.
+  - **Format and fields changed by the owner, Dec 2026:** the receipt follows the approved sample (DESIGN.md 6). It shows the receipt no, payer, payer ID and address, amount and amount in words, revenue head with code and period, DN ref, licence no, date paid (value date), channel, RRR, confirmation date, who confirmed it, the account line, the signatory, a stamp space and a QR code. The receipt date, payer and revenue categories, collecting account and recorded by are no longer printed; they stay in the Register.
+  - The signatory's signature prints only on confirmed receipts (`docs/PROGRESS.md`, "Official receipt format").
   - A **PROVISIONAL** watermark until the receipt is confirmed.
   - A **REVERSED** watermark if it has been reversed.
 - **Demand Notice:**

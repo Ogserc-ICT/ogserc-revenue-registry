@@ -36,6 +36,8 @@ export const AUDIT_ACTIONS = {
   statementTotalEntered: "Bank statement total entered",
   exported: "Export",
   handoverImported: "R&E handover imported",
+  signatureUploaded: "Signature uploaded",
+  signatureRemoved: "Signature removed",
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

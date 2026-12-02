@@ -26,6 +26,17 @@ export function formatDate(isoDate: string | null | undefined): string {
   return `${m[3]} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
 }
 
+const LONG_MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** "2026-11-02" -> "2 November 2026", as on the official receipt. */
+export function formatLongDate(isoDate: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate ?? "");
+  return m ? `${Number(m[3])} ${LONG_MONTHS[Number(m[2]) - 1]} ${m[1]}` : "";
+}
+
 /** Timestamp in Lagos time, e.g. "02 Nov 2026, 15:37". */
 export function formatDateTime(value: Date | string | null | undefined): string {
   if (!value) return "";

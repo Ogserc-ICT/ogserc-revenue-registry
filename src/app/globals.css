@@ -58,6 +58,13 @@
     radial-gradient(90% 120% at 100% 100%, rgb(253 205 10 / 0.18) 0%, transparent 60%), var(--surface);
   --grad-page-glow: radial-gradient(60% 50% at 0% 0%, rgb(30 160 102 / 0.1), transparent 70%);
 
+  /* Official receipt only, from the owner's approved sample (DESIGN.md 6) */
+  --receipt-gold: #a8892c;
+  --receipt-green: #1d5e36;
+  --receipt-cream: #f6efd9;
+  --receipt-ink: #1a1a1a;
+  --receipt-grey: #555555;
+
   color-scheme: light;
 }
 
@@ -250,7 +257,7 @@ body {
   }
 }
 
-/* ---------- DESIGN.md 6: print documents (A4 portrait, always light, no gradients) ---------- */
+/* ---------- DESIGN.md 6: print documents (A4 portrait unless the page says otherwise, always light, no gradients) ---------- */
 @page {
   size: A4 portrait;
   margin: 14mm;
@@ -267,6 +274,11 @@ body {
   }
   .print-sheet {
     box-shadow: none !important;
+  }
+  /* The receipt's border and corner fills are part of the document. */
+  .receipt-sheet {
+    print-color-adjust: exact;
+    break-inside: avoid;
   }
 }
 
