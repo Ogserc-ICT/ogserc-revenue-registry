@@ -6,7 +6,7 @@ import { demandNotices, payers } from "@/db/schema";
 import { formatLongDate, lagosToday } from "./dates";
 import { getDemandNotice } from "./dn-service";
 import { formatNairaShort } from "./money";
-import { receiptAccountLine, receiptWording } from "./print-text";
+import { receiptAccountLine, receiptQrUrl, receiptWording } from "./print-text";
 import { getReceipt, type ReceiptRecord } from "./receipt-service";
 import { getSettings } from "./settings-server";
 import { getActiveSignature, signaturePrints } from "./signature-service";
@@ -38,9 +38,9 @@ export interface ReceiptPrintData {
 
 /** QR code opening the receipt in the register. Staff must sign in to see it. */
 function verifyQr(id: string): ReceiptPrintData["qr"] {
-  const base = process.env.AUTH_URL;
-  if (!base) return null;
-  const { modules } = QRCode.create(new URL(`/register/${id}`, base).toString(), { errorCorrectionLevel: "M" });
+  const url = receiptQrUrl(process.env.AUTH_URL, id);
+  if (!url) return null;
+  const { modules } = QRCode.create(url, { errorCorrectionLevel: "M" });
   let path = "";
   for (let y = 0; y < modules.size; y++) {
     for (let x = 0; x < modules.size; x++) if (modules.get(y, x)) path += `M${x} ${y}h1v1h-1z`;

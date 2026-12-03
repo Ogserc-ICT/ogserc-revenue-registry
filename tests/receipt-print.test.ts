@@ -7,7 +7,7 @@ import { auditLog, settings, signatureImages, users } from "@/db/schema";
 import { AUDIT_ACTIONS, type AuditActor } from "@/lib/audit";
 import { formatLongDate } from "@/lib/dates";
 import { formatNairaShort } from "@/lib/money";
-import { breakLongWords, receiptAccountLine, receiptWording } from "@/lib/print-text";
+import { breakLongWords, receiptAccountLine, receiptQrUrl, receiptWording } from "@/lib/print-text";
 import {
   getActiveSignature,
   removeSignature,
@@ -42,6 +42,13 @@ describe("receipt wording", () => {
     expect(receiptAccountLine("1000.50", "400", "x")).toContain("balance ₦600.50");
     expect(receiptAccountLine("100", "150", "x")).toContain("balance ₦0");
     expect(receiptAccountLine("0", "150", "x")).toBeNull();
+  });
+
+  it("never prints a QR code that only opens on the computer that made it", () => {
+    expect(receiptQrUrl("https://register.example", "abc")).toBe("https://register.example/register/abc");
+    for (const base of ["http://localhost:3100", "http://127.0.0.1:3100", "http://[::1]:3100", "", undefined]) {
+      expect(receiptQrUrl(base, "abc")).toBeNull();
+    }
   });
 
   it("breaks a long reference without changing its characters", () => {
