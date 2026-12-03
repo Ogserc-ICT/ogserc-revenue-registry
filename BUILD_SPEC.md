@@ -342,7 +342,7 @@ The app runs on the Vercel Hobby plan. Hobby can pause a deployment (when a usag
 
 ### 7.2 Security
 
-- Staff only. Every route requires auth. The only public route is `/sign-in`.
+- Staff only. Every route requires auth. The only public routes are `/sign-in` and, by the owner's decision of Dec 2026, `/verify/<receipt id>`. The receipt's QR code opens it. It shows only the receipt number, payer, amount, date paid and status (Confirmed, Provisional or Reversed).
 - HTTPS only, secure `httpOnly` cookies with this app's own cookie prefix (section 12), CSRF protection via server actions.
 - Rate-limit sign-in in the database (attempts table), and lock an account for 15 minutes after 5 failed attempts. Do not depend on Vercel KV for this.
 - Admin creates accounts with a one-time temporary password; the user must change it on first sign-in.

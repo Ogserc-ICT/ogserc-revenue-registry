@@ -12,7 +12,8 @@ const cookieOptions = { httpOnly: true, sameSite: "lax" as const, path: "/", sec
 /** 30 minutes idle: the JWT is re-issued on activity, and expires 30 min after the last request. */
 export const SESSION_IDLE_SECONDS = 30 * 60;
 
-export const PUBLIC_PATHS = ["/sign-in"];
+/** /verify is the receipt check behind the QR code: five fields, no sign-in (BUILD_SPEC 7.2). */
+export const PUBLIC_PATHS = ["/sign-in", "/verify"];
 
 export const authConfig = {
   trustHost: true,

@@ -36,7 +36,7 @@ export interface ReceiptPrintData {
   watermark: "PROVISIONAL" | "REVERSED" | null;
 }
 
-/** QR code opening the receipt in the register. Staff must sign in to see it. */
+/** QR code opening the public receipt check (/verify/<id>). */
 function verifyQr(id: string): ReceiptPrintData["qr"] {
   const url = receiptQrUrl(process.env.AUTH_URL, id);
   if (!url) return null;

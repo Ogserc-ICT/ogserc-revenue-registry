@@ -195,7 +195,7 @@ export function ReceiptSheet({ data }: { data: ReceiptPrintData }) {
                 <div className="absolute flex flex-col items-center" style={{ left: pt(607), top: pt(12), width: pt(94) }}>
                   <svg
                     role="img"
-                    aria-label="QR code that opens this receipt in the register"
+                    aria-label="QR code that checks this receipt with OGSERC"
                     viewBox={`0 0 ${data.qr.size} ${data.qr.size}`}
                     shapeRendering="crispEdges"
                     style={{ width: pt(54), height: pt(54) }}
@@ -203,7 +203,7 @@ export function ReceiptSheet({ data }: { data: ReceiptPrintData }) {
                     <path d={data.qr.path} fill="black" />
                   </svg>
                   <p className={`whitespace-nowrap ${dejavuSans.className}`} style={text(5.5, 2, { color: GREY })}>
-                    Scan to verify (OGSERC staff)
+                    Scan to verify
                   </p>
                 </div>
               )}

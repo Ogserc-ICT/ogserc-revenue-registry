@@ -45,7 +45,7 @@ describe("receipt wording", () => {
   });
 
   it("never prints a QR code that only opens on the computer that made it", () => {
-    expect(receiptQrUrl("https://register.example", "abc")).toBe("https://register.example/register/abc");
+    expect(receiptQrUrl("https://register.example", "abc")).toBe("https://register.example/verify/abc");
     for (const base of ["http://localhost:3100", "http://127.0.0.1:3100", "http://[::1]:3100", "", undefined]) {
       expect(receiptQrUrl(base, "abc")).toBeNull();
     }

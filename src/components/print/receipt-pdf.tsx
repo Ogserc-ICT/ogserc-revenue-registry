@@ -144,7 +144,7 @@ export function ReceiptPdf({ data }: { data: ReceiptPrintData }) {
               <Svg viewBox={`0 0 ${data.qr.size} ${data.qr.size}`} style={{ width: 54, height: 54 }}>
                 <Path d={data.qr.path} fill={PRINT.ink} />
               </Svg>
-              <Text style={s.qrText}>Scan to verify (OGSERC staff)</Text>
+              <Text style={s.qrText}>Scan to verify</Text>
             </View>
           ) : null}
         </View>

@@ -29,12 +29,12 @@ export function receiptWording(status: "Pending Confirmation" | "Confirmed" | "R
 }
 
 /**
- * Where the receipt's QR code points. Null when the app runs on localhost: on a phone that address is
+ * Where the receipt's QR code points: the public receipt check. Null when the app runs on localhost: on a phone that address is
  * the phone itself, so the code would open a blank page.
  */
 export function receiptQrUrl(base: string | undefined, id: string): string | null {
   if (!base) return null;
-  const url = new URL(`/register/${id}`, base);
+  const url = new URL(`/verify/${id}`, base);
   return ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ? null : url.toString();
 }
 
