@@ -27,6 +27,16 @@ const DEFAULT_PAYMENT_INSTRUCTIONS =
 /** Workbook list values that are no longer offered (kept inactive so old records still show them). */
 const RETIRED_LIST_VALUES: Record<string, string[]> = {
   "Collecting accounts": ["Ogun State TSA - Remita"],
+  "Payment channels": ["Bank Draft / Cheque"],
+};
+
+/** Values the owner added to the workbook's lists (Dec 2026). Sort orders fall between the workbook's 10, 20, 30… */
+const ADDED_LIST_VALUES: Record<string, { value: string; sortOrder: number }[]> = {
+  "Payment channels": [
+    { value: "Bank Draft", sortOrder: 32 },
+    { value: "Cheque", sortOrder: 34 },
+    { value: "Direct Payment", sortOrder: 60 },
+  ],
 };
 
 /** "[Name], Head, Finance & Accounts" -> name "[Name]", designation "Head, Finance & Accounts". */
@@ -140,7 +150,9 @@ export async function seedDatabase(db: Db, options: SeedOptions): Promise<SeedRe
         .insert(lists)
         .values(values.map((value, i) => ({ listName, value, sortOrder: (i + 1) * 10, active: !RETIRED_LIST_VALUES[listName]?.includes(value) })))
         .onConflictDoNothing();
-      listValues += values.length;
+      const added = ADDED_LIST_VALUES[listName] ?? [];
+      if (added.length) await tx.insert(lists).values(added.map((a) => ({ listName, ...a }))).onConflictDoNothing();
+      listValues += values.length + added.length;
     }
 
     // Budget lines: three parallel arrays in the workbook's Lists sheet.

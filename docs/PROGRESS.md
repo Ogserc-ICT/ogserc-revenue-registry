@@ -342,6 +342,12 @@ The upload panel now warns in the browser when the image is over 500 KB, and say
 
 Checks: lint, typecheck, build and 196 tests pass (9 new, `tests/receipt-print.test.ts`). All 19 receipts in the dev database render as one-page PDFs. The page, browser print and PDF were compared with the sample using made-up data, in all three statuses and with the longest text the forms accept. Not checked in the browser: the signature upload panel, which needs a signed-in Admin or Finance user.
 
+### Payment channels (3 Dec 2026)
+- Owner's request: "Bank Draft / Cheque" is now two channels, **Bank Draft** and **Cheque**, and **Direct Payment** is new. "Direct Bank Deposit" stays.
+- "Bank Draft / Cheque" is inactive, not deleted. Receipts already recorded under it keep it, because the register doesn't say which of the two it was. Editing a pending one still offers it.
+- `pnpm seed` sets this up for a new database (`src/db/seed.ts`). Neon `dev` was changed by a one-off script, with audit entries.
+- To confirm with the owner: how Direct Payment differs from Direct Bank Deposit, and whether both are needed.
+
 ### Plan (owner, 11 Nov 2026)
 Phase 6 is on hold. Further adjustments stay on `feature/adjustments` until the Finance team supplies the details below. The branch isn't merged until then.
 

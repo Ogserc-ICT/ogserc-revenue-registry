@@ -41,6 +41,25 @@ async function listId(listName: string, value: string) {
 const countReceipts = async (account: string) =>
   (await db.select({ id: receipts.id }).from(receipts).where(eq(receipts.collectingAccount, account))).length;
 
+describe("payment channels", () => {
+  it("offers bank draft and cheque separately, and direct payment", async () => {
+    const { db, client } = await createTestDb();
+    await seedDatabase(db, { withSample: false });
+    const rows = await db.select().from(lists).where(eq(lists.listName, "Payment channels")).orderBy(lists.sortOrder);
+    expect(rows.filter((r) => r.active).map((r) => r.value)).toEqual([
+      "Remita (TSA)",
+      "Bank Transfer",
+      "Bank Draft",
+      "Cheque",
+      "POS / Card",
+      "Direct Bank Deposit",
+      "Direct Payment",
+    ]);
+    expect(rows.filter((r) => !r.active).map((r) => r.value)).toEqual(["Bank Draft / Cheque"]);
+    await client.close();
+  });
+});
+
 describe("renaming a collecting account", () => {
   it("renames the value and carries receipts and statement totals with it, audited once", async () => {
     const id = await listId("Collecting accounts", BANK1);
